@@ -1,0 +1,82 @@
+/* ===== RESET ===== */
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #0b1c2d;
+  overflow-x: hidden;
+}
+
+/* ===== HTML / BODY / ROOT ===== */
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  background-color: #0b1c2d;
+  overflow-x: hidden;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+
+/* ===== SWIPER FIX ===== */
+.swiper,
+.swiper-wrapper,
+.swiper-slide {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Hero section majburan to‘liq yopiladi */
+section {
+  overflow-x: hidden;
+}
+
+/* ===== PAGINATION ===== */
+/* ===== HERO PAGINATION ===== */
+.hero-pagination {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+}
+
+.hero-pagination .swiper-pagination-bullet {
+  width: 8px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.6);
+  opacity: 1;
+  margin: 0 6px !important;
+  transition: all 0.3s ease;
+}
+
+.hero-pagination .swiper-pagination-bullet-active {
+  width: 22px;
+  height: 8px;
+  border-radius: 10px;
+  background: #facc15;
+}
+
+
+/* ===== MOBILE FIX ===== */
+@media (max-width: 768px) {
+
+  html,
+  body,
+  #root {
+    overflow-x: hidden;
+  }
+}
