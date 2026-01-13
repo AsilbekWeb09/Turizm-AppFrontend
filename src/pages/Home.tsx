@@ -1,4 +1,4 @@
-import AboutSection from "../components/about/AboutSection";
+// import AboutSection from "../components/about/AboutSection";
 import HeroSlider from "../components/HeroSlider";
 import PackagesSection from "../components/packages/PackagesSection";
 
@@ -8,12 +8,11 @@ const Home = () => {
   return (
     <div style={{ paddingTop: HEADER_HEIGHT }}>
       <div style={{ color: "red", fontSize: 40 }}>
-        HOME WORKS
       </div>
       
       <HeroSlider />
       <PackagesSection />
-      <AboutSection />
+      {/* <AboutSection /> */}
     </div>
   );
 };
