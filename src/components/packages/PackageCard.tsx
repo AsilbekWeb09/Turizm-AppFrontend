@@ -1,6 +1,9 @@
 import "./packages.css";
+import { useState } from "react";
+import PaymentModal from "../payment/PaymentModal";
 
-const PackageCard = ({ item }: any) => {
+const PackageCard = ({ item,onBuy }: any) => {
+  const [openPay, setOpenPay] = useState(false);
   return (
     <div className="package-card">
       <div className="package-image">
@@ -22,12 +25,15 @@ const PackageCard = ({ item }: any) => {
         <div className="meta">
           <span>⏱ {item.days}</span>
           <span>👥 {item.people}</span>
-        </div>
+        </div>  
 
         <div className="footer">
           {item.price && <span className="price">{item.price}</span>}
-          <button className="btn">Batafsil</button>
-        </div>
+            <button className="btn" onClick={onBuy}>
+            Sotib olish
+          </button>
+
+        {openPay && <PaymentModal onClose={() => setOpenPay(false)} />}        </div>
       </div>
     </div>
   );

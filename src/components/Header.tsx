@@ -1,5 +1,6 @@
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 const Header = () => {
     const [openLang, setOpenLang] = useState(false);
@@ -112,8 +113,10 @@ const Header = () => {
                                 </div>
                             )}
                         </div>
-
+                        <Link to="/register">
                         <button style={styles.btn}>Ro‘yxatdan o‘tish</button>
+                        </Link>
+
                     </div>
                 </div>
             </div>

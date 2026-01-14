@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "jspdf": "^4.0.0",
     "lang": "^0.1.1",
     "lange": "^1.0.2",
     "react": "^19.2.0",
