@@ -1,213 +1,218 @@
 import "./payment.css";
-import { useState } from "react";
-import jsPDF from "jspdf";
+import { useEffect, useState } from "react";
+import useTranslations from "../../useTranslations";
 
-const API = "http://127.0.0.1:8001/api/pay";
-
-const countries = [
-  { code: "+998", label: "🇺🇿 Uzbekistan" },
-  { code: "+7", label: "🇷🇺 Russia" },
-  { code: "+90", label: "🇹🇷 Turkey" },
-  { code: "+1", label: "🇺🇸 USA" },
-  { code: "+44", label: "🇬🇧 UK" },
-  { code: "+49", label: "🇩🇪 Germany" },
-  { code: "+33", label: "🇫🇷 France" },
-  { code: "+971", label: "🇦🇪 UAE" },
-  { code: "+82", label: "🇰🇷 Korea" },
-];
+type Step = "input" | "phone" | "sms" | "loading" | "success";
 
 const PaymentModal = ({ onClose, item }: any) => {
-  const [method, setMethod] = useState<"card" | "apple" | "google" | "qr">("card");
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const t = useTranslations();
+
+  const [method, setMethod] = useState<"card" | "qr">("card");
+  const [step, setStep] = useState<Step>("input");
 
   const [cardNumber, setCardNumber] = useState("");
-  const [expiry, setExpiry] = useState("");
-  const [cvv, setCvv] = useState("");
+  const [cardType, setCardType] = useState<string | null>(null);
 
-  const [countryCode, setCountryCode] = useState("+998");
   const [phone, setPhone] = useState("");
-  const [otp, setOtp] = useState("");
+  const [sms, setSms] = useState("");
 
-  const [flip, setFlip] = useState(false);
+  const [seconds, setSeconds] = useState(50);
+  const [qrSeed, setQrSeed] = useState(Date.now());
 
-  // ===== FORMAT =====
+  // ===============================
+  // FORMAT
+  // ===============================
   const formatCard = (v: string) =>
     v.replace(/\D/g, "").slice(0, 16).replace(/(.{4})/g, "$1 ").trim();
 
-  const formatExpiry = (v: string) => {
-    let d = v.replace(/\D/g, "").slice(0, 4);
-    if (d.length >= 3) return d.slice(0, 2) + "/" + d.slice(2);
-    return d;
-  };
+  const formatPhone = (v: string) =>
+    v.replace(/\D/g, "").slice(0, 9);
 
-  const formatPhone = (v: string) => {
-    let d = v.replace(/\D/g, "").slice(0, 9);
-    let p = [];
-    if (d.length > 0) p.push(d.slice(0, 2));
-    if (d.length > 2) p.push(d.slice(2, 5));
-    if (d.length > 5) p.push(d.slice(5, 7));
-    if (d.length > 7) p.push(d.slice(7, 9));
-    return p.join(" ");
-  };
-
-  // ===== CARD TYPE =====
-  const detectCardType = () => {
-    const raw = cardNumber.replace(/\s/g, "");
+  // ===============================
+  // CARD TYPE DETECT
+  // ===============================
+  const detectCardType = (value: string) => {
+    const raw = value.replace(/\s/g, "");
+    if (raw.startsWith("8600")) return "Uzcard";
+    if (raw.startsWith("9860")) return "Humo";
     if (raw.startsWith("4")) return "Visa";
     if (raw.startsWith("5")) return "MasterCard";
-    if (raw.startsWith("9860")) return "Humo";
-    if (raw.startsWith("8600")) return "Uzcard";
-    return "Card";
+    return null;
   };
 
-  // ===== PDF =====
-  const generatePDF = () => {
-    const doc = new jsPDF();
-    doc.text("Turizm Travel - To‘lov Cheki", 20, 20);
-    doc.text(`Paket: ${item?.title}`, 20, 40);
-    doc.text(`Summa: ${item?.price}`, 20, 50);
-    doc.text(`To‘lov turi: ${method}`, 20, 60);
-    doc.text(`Sana: ${new Date().toLocaleString()}`, 20, 80);
-    doc.save("chek.pdf");
-  };
+  useEffect(() => {
+    setCardType(detectCardType(cardNumber));
+  }, [cardNumber]);
 
-  // ===== REAL PAY =====
-  const realPay = async () => {
-    try {
-      setLoading(true);
+  // ===============================
+  // QR TIMER
+  // ===============================
+  useEffect(() => {
+    if (method !== "qr" || step !== "input") return;
 
-      const res = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          package_name: item.title,
-          amount: item.price,
-          method: method,
-          card_type: detectCardType(),
-          phone: countryCode + " " + phone,
-        }),
+    setSeconds(50);
+
+    const interval = setInterval(() => {
+      setSeconds((s) => {
+        if (s <= 1) {
+          setQrSeed(Date.now());
+          return 50;
+        }
+        return s - 1;
       });
+    }, 1000);
 
-      const data = await res.json();
-      setLoading(false);
+    return () => clearInterval(interval);
+  }, [method, step]);
 
-      if (data.success) {
-        generatePDF();
-        alert("✅ To‘lov muvaffaqiyatli!");
-        onClose();
-      } else {
-        alert("❌ Xatolik: " + data.message);
+  const qrValue = `PAY:${item?.title}:${item?.price}:${qrSeed}`;
+
+  // ===============================
+  // FLOW
+  // ===============================
+  const startPay = () => {
+    if (method === "card") {
+      if (cardNumber.replace(/\s/g, "").length < 16) {
+        alert("Karta raqami noto‘g‘ri");
+        return;
       }
-    } catch (e) {
-      setLoading(false);
-      alert("❌ Server bilan aloqa yo‘q");
     }
+    setStep("phone");
   };
 
-  // ===== STEP FLOW =====
-  const handleNext = () => {
-    if (step === 1) {
-      if (cardNumber.length < 19 || cvv.length !== 3 || expiry.length !== 5) {
-        alert("❗ Karta ma’lumotlari noto‘g‘ri");
-        return;
-      }
-      setStep(2);
+  const sendSms = () => {
+    if (phone.length !== 9) {
+      alert("Telefon raqam noto‘g‘ri");
+      return;
+    }
+    setStep("sms");
+  };
+
+  const confirmSms = () => {
+    if (sms.length !== 6) {
+      alert("SMS kod noto‘g‘ri");
       return;
     }
 
-    if (step === 2) {
-      if (phone.replace(/\D/g, "").length !== 9) {
-        alert("❗ Telefon raqam noto‘g‘ri");
-        return;
-      }
-      setStep(3);
-      return;
-    }
+    setStep("loading");
 
-    if (step === 3) {
-      if (otp.length !== 6) {
-        alert("❗ SMS kod noto‘g‘ri");
-        return;
-      }
-      realPay();
-    }
+    setTimeout(() => {
+      setStep("success");
+    }, 2500);
   };
 
   return (
     <div className="payment-overlay">
-      <div className="payment-modal pro">
-        <button className="close-btn" onClick={onClose}>✖</button>
+      <div className="payment-modal animate">
 
-        <h2>💳 To‘lov</h2>
-        <p>{item?.title}</p>
-
-        {/* METHOD */}
-        <div className="pay-methods">
-          <button onClick={() => setMethod("card")}>💳 Card</button>
-          <button onClick={() => setMethod("apple")}>🍎 Apple</button>
-          <button onClick={() => setMethod("google")}>🅖 Google</button>
-          <button onClick={() => setMethod("qr")}>📷 QR</button>
+        {/* HEADER */}
+        <div className="payment-header">
+          <div className="payment-title">💳 {t("payment")}</div>
+          <button className="close-btn" onClick={onClose}>✕</button>
         </div>
 
-        {loading && <div className="bank-loading">🏦 Bank bilan bog‘lanmoqda...</div>}
+        <div className="payment-package">{item?.title}</div>
 
-        {!loading && method !== "card" && (
-          <button className="pay-btn" onClick={realPay}>
-            ✅ To‘lovni amalga oshirish
-          </button>
+        {/* METHOD */}
+        {step === "input" && (
+          <div className="pay-methods">
+            <button
+              className={method === "card" ? "active" : ""}
+              onClick={() => setMethod("card")}
+            >
+              💳 Karta orqali
+            </button>
+            <button
+              className={method === "qr" ? "active" : ""}
+              onClick={() => setMethod("qr")}
+            >
+              📷 QR orqali
+            </button>
+          </div>
         )}
 
-        {!loading && method === "card" && (
+        {/* ================= STEP: INPUT ================= */}
+        {step === "input" && method === "card" && (
           <>
-            {/* 3D CARD */}
-            <div className={`card-3d ${flip ? "flip" : ""}`}>
-              <div className="card-front">
-                <div className="card-type">{detectCardType()}</div>
-                <div className="card-number">{cardNumber || "#### #### #### ####"}</div>
-                <div className="card-exp">EXP: {expiry || "MM/YY"}</div>
+            <input
+              className="pay-input"
+              placeholder={t("cardNumber")}
+              value={cardNumber}
+              onChange={(e) => setCardNumber(formatCard(e.target.value))}
+            />
+
+            {cardType && (
+              <div className="card-type-box">
+                💳 <b>{cardType}</b>
               </div>
-              <div className="card-back">
-                <div className="cvv-box">{cvv || "***"}</div>
-              </div>
-            </div>
-
-            {step === 1 && (
-              <>
-                <input placeholder="Karta raqam" value={cardNumber} onChange={e => setCardNumber(formatCard(e.target.value))} />
-                <div className="row">
-                  <input placeholder="MM/YY" value={expiry} onChange={e => setExpiry(formatExpiry(e.target.value))} />
-                  <input placeholder="CVV" value={cvv} maxLength={3}
-                    onFocus={() => setFlip(true)}
-                    onBlur={() => setFlip(false)}
-                    onChange={e => setCvv(e.target.value.replace(/\D/g, ""))}
-                  />
-                </div>
-                <button className="pay-btn" onClick={handleNext}>➡ Davom etish</button>
-              </>
             )}
 
-            {step === 2 && (
-              <>
-                <select value={countryCode} onChange={e => setCountryCode(e.target.value)}>
-                  {countries.map(c => (
-                    <option key={c.code} value={c.code}>{c.label} ({c.code})</option>
-                  ))}
-                </select>
-
-                <input placeholder="90 123 45 67" value={phone} onChange={e => setPhone(formatPhone(e.target.value))} />
-                <button className="pay-btn" onClick={handleNext}>📩 SMS olish</button>
-              </>
-            )}
-
-            {step === 3 && (
-              <>
-                <input placeholder="123456" maxLength={6} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))} />
-                <button className="pay-btn" onClick={handleNext}>✅ To‘lovni tasdiqlash</button>
-              </>
-            )}
+            <button className="pay-btn" onClick={startPay}>
+              {t("continue")}
+            </button>
           </>
         )}
+
+        {step === "input" && method === "qr" && (
+          <div className="qr-box">
+            <img
+              src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(qrValue)}`}
+            />
+            <div className="qr-timer">
+              ⏳ {seconds} soniya
+            </div>
+
+            <button className="pay-btn" onClick={startPay}>
+              Telefon orqali tasdiqlash
+            </button>
+          </div>
+        )}
+
+        {/* ================= STEP: PHONE ================= */}
+        {step === "phone" && (
+          <>
+            <input
+              className="pay-input"
+              placeholder={t("phone")}
+              value={phone}
+              onChange={(e) => setPhone(formatPhone(e.target.value))}
+            />
+            <button className="pay-btn" onClick={sendSms}>
+              {t("getSms")}
+            </button>
+          </>
+        )}
+
+        {/* ================= STEP: SMS ================= */}
+        {step === "sms" && (
+          <>
+            <input
+              className="pay-input"
+              placeholder="123456"
+              value={sms}
+              onChange={(e) => setSms(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            />
+            <button className="pay-btn" onClick={confirmSms}>
+              {t("confirmPay")}
+            </button>
+          </>
+        )}
+
+        {/* ================= STEP: LOADING ================= */}
+        {step === "loading" && (
+          <div className="loading-box">
+            ⏳ To‘lov amalga oshirilmoqda...
+          </div>
+        )}
+
+        {/* ================= STEP: SUCCESS ================= */}
+        {step === "success" && (
+          <div className="success-box">
+            ✅ To‘lov muvaffaqiyatli!
+            <button className="pay-btn" onClick={onClose}>Yopish</button>
+          </div>
+        )}
+
       </div>
     </div>
   );

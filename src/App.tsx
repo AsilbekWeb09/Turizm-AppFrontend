@@ -7,6 +7,8 @@ import PackagesSection from "./components/packages/PackagesSection";
 import ContractsSection from "./components/contracts/ContractsSection";
 import LicensesSection from "./components/licenses/LicensesSection";
 import Footer from "./components/Footer";
+import VerifySms from "./components/VerifySms";
+
 
 
 function App() {
@@ -20,6 +22,8 @@ function App() {
       <Route path="/paketlar" element= {<PackagesSection />}/>
       <Route path="/shartnomalar" element={<ContractsSection />} />
       <Route path="/litsenziyalar" element={<LicensesSection />} />
+      <Route path="/verify-sms" element={<VerifySms />} />
+
     </Routes>
     <Footer />
     </>

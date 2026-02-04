@@ -1,129 +1,66 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import "./auth.css";
 
-type RegisterForm = {
-  name: string;
-  email: string;
-  password: string;
-};
+// axios global config (qo‘shildi)
+axios.defaults.baseURL = "http://127.0.0.1:8000";
+axios.defaults.headers.common["Accept"] = "application/json";
 
-export default function Register() {
-  const navigate = useNavigate();   // <<< MANA SHU YETISHMAYOTGANDI
 
-  const [form, setForm] = useState<RegisterForm>({
-    name: "",
-    email: "",
-    password: ""
-  });
+export default function RegisterPhone() {
+  const [phone, setPhone] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const [error, setError] = useState("");
+  const sendSms = async () => {
+    if (phone.length < 9) return alert("Telefonni to‘g‘ri kiriting");
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setError("");
-  };
+    setLoading(true);
+    try {
+      const res = await axios.post("/api/send-sms", {
+        phone,
+      });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+      localStorage.setItem("auth_phone", phone);
 
-    if (!form.name || !form.email || !form.password) {
-      setError("Iltimos, ism, login va parolni to‘ldiring!");
-      return;
+      alert("SMS yuborildi! Kod: " + (res.data.code ?? ""));
+
+      window.location.href = "/verify-sms";
+    } catch (e) {
+      console.error(e);
+      alert(
+        "Xatolik: " +
+          (e.response?.data?.message || "Server bilan bog‘lanib bo‘lmadi")
+      );
+    } finally {
+      setLoading(false);
     }
-
-    navigate("/profile", { state: form });
   };
 
   return (
-    <div style={container}>
-      <div style={card}>
-        <h2 style={title}>Ro‘yxatdan o‘tish</h2>
+    <div className="auth-wrapper">
+      <div className="auth-card">
+        <h2>Ro‘yxatdan o‘tish</h2>
+        <p>Telefon raqamingizni kiriting</p>
 
-        {error && <div style={errorBox}>{error}</div>}
-
-        <form onSubmit={handleSubmit} style={formStyle}>
+        <div className="input-group">
+          <span>+998</span>
           <input
-            name="name"
-            placeholder="Ismingiz"
-            value={form.name}
-            onChange={handleChange}
-            style={input}
+            placeholder="90 123 45 67"
+            value={phone}
+            onChange={(e) =>
+              setPhone(e.target.value.replace(/\D/g, "")) // faqat raqam
+            }
           />
+        </div>
 
-          <input
-            name="email"
-            type="email"
-            placeholder="Email"
-            value={form.email}
-            onChange={handleChange}
-            style={input}
-          />
+        <button onClick={sendSms} disabled={loading}>
+          {loading ? "Yuborilmoqda..." : "SMS olish"}
+        </button>
 
-          <input
-            name="password"
-            type="password"
-            placeholder="Parol"
-            value={form.password}
-            onChange={handleChange}
-            style={input}
-          />
-
-          <button style={button}>Ro‘yxatdan o‘tish</button>
-        </form>
+        <div className="auth-footer">
+          <small>Davom etish orqali siz shartlarga rozilik bildirasiz</small>
+        </div>
       </div>
     </div>
   );
 }
-
-const container = {
-  minHeight: "100vh",
-  display: "flex",
-  justifyContent: "center",
-  alignItems: "center",
-  background: "#bebebe"
-};
-
-const card = {
-  background: "#fff",
-  padding: "40px",
-  borderRadius: "12px",
-  width: "350px",
-  boxShadow: "0 15px 30px rgba(0,0,0,0.2)"
-};
-
-const title = {
-  textAlign: "center" as const,
-  marginBottom: "20px"
-};
-
-const formStyle = {
-  display: "flex",
-  flexDirection: "column" as const,
-  gap: "14px"
-};
-
-const input = {
-  padding: "12px",
-  borderRadius: "6px",
-  border: "1px solid #ccc",
-  fontSize: "15px"
-};
-
-const button = {
-  background: "#667eea",
-  color: "#fff",
-  padding: "12px",
-  border: "none",
-  borderRadius: "6px",
-  cursor: "pointer",
-  fontWeight: "bold"
-};
-
-const errorBox = {
-  background: "#ffe5e5",
-  color: "#c0392b",
-  padding: "10px",
-  borderRadius: "6px",
-  marginBottom: "10px",
-  textAlign: "center" as const
-};

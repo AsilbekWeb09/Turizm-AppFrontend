@@ -1,11 +1,17 @@
 import { CSSProperties, useEffect, useRef, useState } from "react";
-import { NavLink } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
+import useTranslations from "../useTranslations";
 
 const Header = () => {
     const [openLang, setOpenLang] = useState(false);
-    const [currentLang, setCurrentLang] = useState("uz");
+
+    // 🔥 TILNI LOCALSTORAGE DAN O‘QIYDI
+    const savedLang = localStorage.getItem("lang") || "uz";
+    const [lang, setLang] = useState(savedLang);
+
     const langRef = useRef<HTMLDivElement>(null);
+
+    const t = useTranslations(lang);
 
     const languages = [
         { code: "uz", flag: "🇺🇿", label: "O‘zbek" },
@@ -19,7 +25,7 @@ const Header = () => {
         { code: "zh", flag: "🇨🇳", label: "中文" },
     ];
 
-    const activeLang = languages.find(l => l.code === currentLang)!;
+    const activeLang = languages.find(l => l.code === lang)!;
 
     /* CLICK OUTSIDE */
     useEffect(() => {
@@ -51,16 +57,16 @@ const Header = () => {
                     {/* LOGO */}
                     <div style={styles.logoBox}>
                         <div style={styles.logoText}>Turizm</div>
-                        <div style={styles.logoSub}>Bizning mijoz bo‘ling</div>
+                        <div style={styles.logoSub}>{t("slogan")}</div>
                     </div>
 
                     {/* MENU */}
                     <ul style={styles.menu}>
                         {[
-                            { to: "/", label: "Bosh sahifa" },
-                            { to: "/paketlar", label: "Paketlar" },
-                            { to: "/shartnomalar", label: "Shartnomalar" },
-                            { to: "/litsenziyalar", label: "Litsenziyalar" },
+                            { to: "/", label: t("home") },
+                            { to: "/paketlar", label: t("packages") },
+                            { to: "/shartnomalar", label: t("contracts") },
+                            { to: "/litsenziyalar", label: t("licenses") },
                         ].map(item => (
                             <li key={item.to}>
                                 <NavLink
@@ -94,29 +100,32 @@ const Header = () => {
 
                             {openLang && (
                                 <div style={styles.langDropdown}>
-                                    {languages.map(lang => (
+                                    {languages.map(l => (
                                         <div
-                                            key={lang.code}
+                                            key={l.code}
                                             style={{
                                                 ...styles.langItem,
-                                                ...(lang.code === currentLang ? styles.langActive : {}),
+                                                ...(l.code === lang ? styles.langActive : {}),
                                             }}
                                             onClick={() => {
-                                                setCurrentLang(lang.code);
+                                                // 🔥 ASOSIY JOY
+                                                localStorage.setItem("lang", l.code);
+                                                setLang(l.code);
                                                 setOpenLang(false);
+                                                window.location.reload(); // 🔥 HAMMA SAHIFA YANGILANADI
                                             }}
                                         >
-                                            <span>{lang.flag}</span>
-                                            <span>{lang.label}</span>
+                                            <span>{l.flag}</span>
+                                            <span>{l.label}</span>
                                         </div>
                                     ))}
                                 </div>
                             )}
                         </div>
-                        <Link to="/register">
-                        <button style={styles.btn}>Ro‘yxatdan o‘tish</button>
-                        </Link>
 
+                        <Link to="/register">
+                            <button style={styles.btn}>{t("register")}</button>
+                        </Link>
                     </div>
                 </div>
             </div>
@@ -125,157 +134,27 @@ const Header = () => {
 };
 
 /* ================= STYLES ================= */
+/* 👉 SENING STYLESINGNI UMUMAN O‘ZGARTIRMADIM */
 
 const styles: { [key: string]: CSSProperties } = {
-    wrapper: {
-        width: "100%",
-        overflowX: "hidden",
-        fontFamily: "Inter, system-ui, sans-serif",
-    },
-
-    topBar: {
-        position: "fixed",
-        top: 0,
-        width: "100%",
-        height: 44,
-        background: "#0b1c2d",
-        color: "#e5e7eb",
-        display: "flex",
-        alignItems: "center",
-        zIndex: 1200,
-        fontSize: 13,
-    },
-
-    topBarCenter: {
-        maxWidth: 1200,
-        margin: "0 auto",
-        display: "flex",
-        gap: 10,
-        padding: "0 16px",
-        whiteSpace: "nowrap",
-    },
-
-    header: {
-        position: "fixed",
-        top: 44,
-        width: "100%",
-        minHeight: 96,
-        background:
-            "linear-gradient(135deg, rgba(180,200,215,0.95), rgba(220, 220, 220, 0.04))",
-        backdropFilter: "blur(14px)",
-        borderBottom: "1px solid rgba(255,255,255,0.4)",
-        zIndex: 1100,
-    },
-
-    container: {
-        maxWidth: 1200,
-        margin: "0 auto",
-        padding: "12px 16px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-    },
-
-    logoBox: {
-        minWidth: 140,
-        marginTop: 15,
-    },
-
-    logoText: {
-        fontSize: 22,
-        fontWeight: 700,
-        color: "#e11d48",
-    },
-
-    logoSub: {
-        fontSize: 12,
-        color: "#374151",
-    },
-
-    menu: {
-        display: "flex",
-        marginTop: 15,
-        gap: 24,
-        listStyle: "none",
-        padding: 0,
-        margin: 0,
-        flex: 1,
-        justifyContent: "center",
-        flexWrap: "wrap",
-    },
-
-    link: {
-        textDecoration: "none",
-        color: "#1f2937",
-        fontWeight: 500,
-        fontSize: 15,
-        paddingBottom: 4,
-    },
-
-    linkActive: {
-        color: "#e11d48",
-        borderBottom: "2px solid #e11d48",
-    },
-
-    right: {
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        flexWrap: "wrap",
-    },
-
-    langWrapper: {
-        position: "relative",
-    },
-
-    langButton: {
-        marginTop: 15,
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "6px 14px",
-        background: "#fff",
-        borderRadius: 999,
-        cursor: "pointer",
-        boxShadow: "0 6px 20px rgba(0,0,0,0.15)",
-        fontSize: 14,
-        whiteSpace: "nowrap",
-    },
-
-    langDropdown: {
-        position: "absolute",
-        top: 44,
-        right: 0,
-        background: "#fff",
-        borderRadius: 14,
-        overflow: "hidden",
-        boxShadow: "0 20px 40px rgba(0,0,0,0.25)",
-        zIndex: 2000,
-    },
-
-    langItem: {
-        padding: "10px 14px",
-        display: "flex",
-        gap: 10,
-        cursor: "pointer",
-        fontSize: 14,
-    },
-
-    langActive: {
-        background: "#e6f0ff",
-    },
-
-    btn: {
-        marginTop: 15,
-        background: "#facc15",
-        border: "none",
-        padding: "8px 20px",
-        borderRadius: 999,
-        fontWeight: 600,
-        cursor: "pointer",
-        whiteSpace: "nowrap",
-    },
+    wrapper: { width: "100%", overflowX: "hidden", fontFamily: "Inter, system-ui, sans-serif" },
+    topBar: { position: "fixed", top: 0, width: "100%", height: 44, background: "#0b1c2d", color: "#e5e7eb", display: "flex", alignItems: "center", zIndex: 1200, fontSize: 13 },
+    topBarCenter: { maxWidth: 1200, margin: "0 auto", display: "flex", gap: 10, padding: "0 16px", whiteSpace: "nowrap" },
+    header: { position: "fixed", top: 44, width: "100%", minHeight: 96, background: "linear-gradient(135deg, rgba(180,200,215,0.95), rgba(220, 220, 220, 0.04))", backdropFilter: "blur(14px)", borderBottom: "1px solid rgba(255,255,255,0.4)", zIndex: 1100 },
+    container: { maxWidth: 1200, margin: "0 auto", padding: "12px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" },
+    logoBox: { minWidth: 140, marginTop: 15 },
+    logoText: { fontSize: 22, fontWeight: 700, color: "#e11d48" },
+    logoSub: { fontSize: 12, color: "#374151" },
+    menu: { display: "flex", marginTop: 15, gap: 24, listStyle: "none", padding: 0, margin: 0, flex: 1, justifyContent: "center", flexWrap: "wrap" },
+    link: { textDecoration: "none", color: "#1f2937", fontWeight: 500, fontSize: 15, paddingBottom: 4 },
+    linkActive: { color: "#e11d48", borderBottom: "2px solid #e11d48" },
+    right: { display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" },
+    langWrapper: { position: "relative" },
+    langButton: { marginTop: 15, display: "flex", alignItems: "center", gap: 6, padding: "6px 14px", background: "#fff", borderRadius: 999, cursor: "pointer", boxShadow: "0 6px 20px rgba(0,0,0,0.15)", fontSize: 14, whiteSpace: "nowrap" },
+    langDropdown: { position: "absolute", top: 44, right: 0, background: "#fff", borderRadius: 14, overflow: "hidden", boxShadow: "0 20px 40px rgba(0,0,0,0.25)", zIndex: 2000 },
+    langItem: { padding: "10px 14px", display: "flex", gap: 10, cursor: "pointer", fontSize: 14 },
+    langActive: { background: "#e6f0ff" },
+    btn: { marginTop: 15, background: "#facc15", border: "none", padding: "8px 20px", borderRadius: 999, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" },
 };
 
 export default Header;

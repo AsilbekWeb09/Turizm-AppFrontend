@@ -38,9 +38,7 @@ const handlePrint = (imageUrl: string) => {
   return (
     <section className="license-page">
       <div className="license-container">
-        <div className="license-header">
-          <h1>Kompaniya litsenziyasi</h1>
-          <p>
+        <div className="license-header">          <p>
             Kompaniyamiz rasmiy davlat litsenziyasi asosida faoliyat yuritadi.
           </p>
         </div>

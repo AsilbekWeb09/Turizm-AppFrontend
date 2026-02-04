@@ -1,5 +1,7 @@
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, EffectFade, Pagination } from "swiper/modules";
+import { Link } from "react-router-dom";
+import useTranslations from "../useTranslations";
 
 import "swiper/css";
 import "swiper/css/effect-fade";
@@ -8,39 +10,42 @@ import "swiper/css/pagination";
 const slides = [
   {
     image: "/images/hero1.jpg",
-    title: "Valle Sagrado",
-    desc: "Territorio mistico de tradiciones ancestrales",
+    titleKey: "slide_valley_title",
+    descKey: "slide_valley_desc",
   },
   {
     image: "/images/hero2.jpg",
-    title: "Dubai",
-    desc: "Zamonaviy shahar va hashamatli osmono‘par binolar",
+    titleKey: "slide_dubai_title",
+    descKey: "slide_dubai_desc",
   },
   {
     image: "/images/hero3.jpg",
-    title: "Paris",
-    desc: "Muhabbat shahri va tarixiy arxitektura",
+    titleKey: "slide_paris_title",
+    descKey: "slide_paris_desc",
   },
   {
     image: "/images/hero4.jpg",
-    title: "Istanbul",
-    desc: "Sharq va G‘arb tutashgan noyob shahar",
+    titleKey: "slide_istanbul_title",
+    descKey: "slide_istanbul_desc",
   },
   {
     image: "/images/hero5.jpg",
-    title: "Maldives",
-    desc: "Tiniq dengiz, oq qumlar va oromgohlar",
+    titleKey: "slide_maldives_title",
+    descKey: "slide_maldives_desc",
   },
   {
     image: "/images/hero6.jpg",
-    title: "Switzerland",
-    desc: "Tog‘lar, tabiat va sokin manzaralar",
+    titleKey: "slide_switzerland_title",
+    descKey: "slide_switzerland_desc",
   },
 ];
 
 const HEADER_HEIGHT = 114;
 
 const HeroSlider = () => {
+  const lang = localStorage.getItem("lang") || "uz";
+  const t = useTranslations(lang);
+
   return (
     <section
       style={{
@@ -87,15 +92,15 @@ const HeroSlider = () => {
                 }}
               >
                 <p style={{ opacity: 0.85 }}>
-                  Biz bilan chet el mamlakatlariga sayohat qiling
+                  {t("heroTop")}
                 </p>
 
                 <h1 style={{ maxWidth: 900 }}>
-                  Dunyo bilan sayohat faqat safar emas — bu yangi hissiyotlar
+                  {t("heroTitle")}
                 </h1>
 
                 <p style={{ maxWidth: 750, opacity: 0.85 }}>
-                  Biz sizni orzularingizdagi sayohat sari yetaklaymiz.
+                  {t("heroSub")}
                 </p>
 
                 <div
@@ -119,7 +124,7 @@ const HeroSlider = () => {
                       gap: 8,
                     }}
                   >
-                    ⭐ <strong>4.9/5</strong> Reyting
+                    ⭐ <strong>4.9/5</strong> {t("rating")}
                   </div>
 
                   <div
@@ -130,7 +135,7 @@ const HeroSlider = () => {
                       borderRadius: 14,
                     }}
                   >
-                    👥 10,000+ Sayohatchilar
+                    👥 10,000+ {t("travelers")}
                   </div>
                 </div>
 
@@ -142,33 +147,37 @@ const HeroSlider = () => {
                     justifyContent: "center",
                   }}
                 >
-                  <button
-                    style={{
-                      background: "#e11d48",
-                      color: "#fff",
-                      padding: "12px 30px",
-                      borderRadius: 10,
-                      border: "none",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Davlatlarni tanlang
-                  </button>
+                  <Link to="/paketlar" style={{ textDecoration: "none" }}>
+                    <button
+                      style={{
+                        background: "#e11d48",
+                        color: "#fff",
+                        padding: "12px 30px",
+                        borderRadius: 10,
+                        border: "none",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {t("chooseCountry")}
+                    </button>
+                  </Link>
 
-                  <button
-                    style={{
-                      background: "transparent",
-                      color: "#fff",
-                      padding: "12px 30px",
-                      borderRadius: 10,
-                      border: "1px solid #fff",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    Batafsil
-                  </button>
+                  <Link to="/litsenziyalar" style={{ textDecoration: "none" }}>
+                    <button
+                      style={{
+                        background: "transparent",
+                        color: "#fff",
+                        padding: "12px 30px",
+                        borderRadius: 10,
+                        border: "1px solid #fff",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {t("details")}
+                    </button>
+                  </Link>
                 </div>
               </div>
 
@@ -194,11 +203,11 @@ const HeroSlider = () => {
                     fontWeight: 600,
                   }}
                 >
-                  {slide.title}
+                  {t(slide.titleKey)}
                 </h4>
 
                 <p style={{ fontSize: 16, opacity: 0.9 }}>
-                  {slide.desc}
+                  {t(slide.descKey)}
                 </p>
               </div>
             </div>

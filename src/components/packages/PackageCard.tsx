@@ -1,40 +1,38 @@
 import "./packages.css";
-import { useState } from "react";
-import PaymentModal from "../payment/PaymentModal";
+import useTranslations from "../../useTranslations";
 
-const PackageCard = ({ item,onBuy }: any) => {
-  const [openPay, setOpenPay] = useState(false);
+const PackageCard = ({ item, onBuy }) => {
+  const lang = localStorage.getItem("lang") || "uz";
+  const t = useTranslations(lang);
+
   return (
     <div className="package-card">
+
       <div className="package-image">
         <img src={item.image} alt={item.title} />
-
         <span className="badge">{item.country}</span>
-        <span className="rating">
-          <span className="star">★</span> {item.rating}
-        </span>
+        <span className="rating">⭐ {item.rating}</span>
       </div>
 
       <div className="package-body">
         <span className="location">📍 {item.location}</span>
 
-        <h3>{item.title}</h3>
-
-        <p className="desc">{item.desc}</p>
+        <h3>{t(item.titleKey || item.title)}</h3>
+        <p className="desc">{t(item.descKey || item.desc)}</p>
 
         <div className="meta">
-          <span>⏱ {item.days}</span>
-          <span>👥 {item.people}</span>
-        </div>  
+          <span>⏱ {item.days} {t("days")}</span>
+          <span>👥 {item.people}  {t("people")}</span>
+        </div>
 
         <div className="footer">
-          {item.price && <span className="price">{item.price}</span>}
-            <button className="btn" onClick={onBuy}>
-            Sotib olish
+          <span className="price">{item.price}</span>
+          <button className="btn" onClick={onBuy}>
+            {t("buy")}
           </button>
-
-        {openPay && <PaymentModal onClose={() => setOpenPay(false)} />}        </div>
+        </div>
       </div>
+
     </div>
   );
 };
